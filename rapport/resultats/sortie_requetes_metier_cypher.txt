@@ -1,0 +1,209 @@
+// N01
+MATCH (u:User)-[:USES]->(d:Device)
+WITH d, collect(u.code) AS comptes, collect(DISTINCT u.status) AS statuts
+WHERE size(comptes) >= 3
+RETURN d.device_id AS appareil, d.model AS modele, size(comptes) AS nb_comptes, comptes, statuts
+ORDER BY nb_comptes DESC;
+
+// résultat
++------------------------------------------------------------------------------------------------------------------+
+| appareil      | modele               | nb_comptes | comptes                                      | statuts       |
++------------------------------------------------------------------------------------------------------------------+
+| "DEV-RING-X9" | "Samsung Galaxy A14" | 4          | ["CLI-024", "CLI-025", "CLI-026", "CLI-027"] | ["SUSPENDED"] |
++------------------------------------------------------------------------------------------------------------------+
+
+1 row
+ready to start consuming query after 1 ms, results consumed after another 1 ms
+
+
+// N02
+MATCH p = (w:Wallet)-[:TRANSFERRED*3..5]->(w)
+WITH p, relationships(p) AS rs
+WHERE all(r IN rs WHERE r.amount >= 1000)
+  // ordre chronologique et enchaînement rapide : une seule ligne par boucle réelle
+  AND all(i IN range(0, size(rs) - 2)
+          WHERE rs[i + 1].at > rs[i].at AND rs[i + 1].at <= rs[i].at + duration('PT6H'))
+RETURN [n IN nodes(p) | n.number] AS boucle,
+       [r IN rs | r.amount] AS montants,
+       rs[0].at AS debut,
+       duration.inSeconds(rs[0].at, rs[-1].at).minutes AS duree_min
+ORDER BY debut;
+
+// résultat
++-----------------------------------------------------------------------------------------------------------+
+| boucle                                               | montants           | debut             | duree_min |
++-----------------------------------------------------------------------------------------------------------+
+| ["MW-000021", "MW-000022", "MW-000023", "MW-000021"] | [4900, 4850, 4800] | 2026-12-12T09:00Z | 80        |
+| ["MW-000021", "MW-000022", "MW-000023", "MW-000021"] | [4900, 4850, 4800] | 2026-12-13T09:00Z | 80        |
++-----------------------------------------------------------------------------------------------------------+
+
+2 rows
+ready to start consuming query after 1 ms, results consumed after another 6 ms
+
+
+// N03
+MATCH (s:Wallet)-[t:TRANSFERRED]->(m:Wallet)<-[:OWNS]-(owner:User)
+WITH m, owner, date(t.at) AS jour, collect(DISTINCT s.number) AS emetteurs, sum(t.amount) AS total
+WHERE size(emetteurs) >= 5
+RETURN m.number AS portefeuille, owner.code AS titulaire, owner.status AS statut, jour,
+       size(emetteurs) AS nb_emetteurs, round(total, 2) AS montant_recu, emetteurs
+ORDER BY nb_emetteurs DESC;
+
+// résultat
+portefeuille, titulaire, statut, jour, nb_emetteurs, montant_recu, emetteurs
+"MW-000020", "CLI-020", "SUSPENDED", 2026-12-16, 6, 6900.0, ["MW-000015", "MW-000001", "MW-000010", "MW-000006", "MW-000013", "MW-000004"]
+
+
+// N04
+MATCH (c:User {status: 'ACTIVE'}), (f:User {flagged: true})
+MATCH p = shortestPath((c)-[:OWNS|TRANSFERRED|USES|FUNDED_BY*..6]-(f))
+WITH c, min(length(p)) AS distance
+RETURN c.code AS client, c.city AS ville, distance
+ORDER BY distance, client
+LIMIT 10;
+
+// résultat
++-------------------------------------+
+| client    | ville        | distance |
++-------------------------------------+
+| "CLI-001" | "Kénitra"    | 3        |
+| "CLI-004" | "Casablanca" | 3        |
+| "CLI-005" | "Tanger"     | 3        |
+| "CLI-006" | "Marrakech"  | 3        |
+| "CLI-010" | "Kénitra"    | 3        |
+| "CLI-013" | "Marrakech"  | 3        |
+| "CLI-015" | "Rabat"      | 3        |
+| "CLI-002" | "Rabat"      | 4        |
+| "CLI-003" | "Marrakech"  | 4        |
+| "CLI-008" | "Tanger"     | 4        |
++-------------------------------------+
+
+10 rows
+ready to start consuming query after 1 ms, results consumed after another 3 ms
+
+
+// N05
+MATCH (w:Wallet)-[:FUNDED_BY]->(c:PaymentMethod)
+WITH c, collect(w.number) AS portefeuilles
+WHERE size(portefeuilles) >= 2
+RETURN c.type AS type, '**** ' + c.last4 AS carte, left(c.fingerprint, 12) + '...' AS empreinte,
+       size(portefeuilles) AS nb_portefeuilles, portefeuilles;
+
+// résultat
++------------------------------------------------------------------------------------------+
+| type   | carte       | empreinte         | nb_portefeuilles | portefeuilles              |
++------------------------------------------------------------------------------------------+
+| "CARD" | "**** 9161" | "d3d2adfc1384..." | 2                | ["MW-000024", "MW-000025"] |
++------------------------------------------------------------------------------------------+
+
+1 row
+ready to start consuming query after 1 ms, results consumed after another 0 ms
+
+
+// N06
+WITH 'CLI-024' AS code, 'DEV-RING-X9' AS appareil, 'MW-000019' AS dest,
+     datetime('2026-12-16T11:40:00Z') AS instant, 2400.0 AS montant
+MATCH (sender:User {code: code})-[:OWNS]->(src:Wallet), (dst:Wallet {number: dest})<-[:OWNS]-(owner:User)
+CALL (sender, appareil) {
+  OPTIONAL MATCH (o:User)-[:USES]->(:Device {device_id: appareil}) WHERE o <> sender
+  RETURN count(DISTINCT o) + 1 AS comptes_sur_appareil
+}
+CALL (src, dst, instant) {
+  OPTIONAL MATCH (x:Wallet)-[t:TRANSFERRED]->(dst)
+    WHERE t.at >= instant - duration('P1D') AND t.at < instant AND x <> src
+  RETURN count(DISTINCT x) + 1 AS emetteurs_24h
+}
+CALL (dst, owner) {
+  OPTIONAL MATCH (:User {flagged: true})-[:OWNS]->(fw:Wallet) WHERE fw <> dst
+  OPTIONAL MATCH p = shortestPath((fw)-[:TRANSFERRED*..2]->(dst))
+  WITH owner, min(length(p)) AS chaine
+  RETURN CASE WHEN owner.flagged THEN 1 ELSE 1 + chaine END AS distance_fraude
+}
+RETURN comptes_sur_appareil, emetteurs_24h, distance_fraude,
+       EXISTS {
+         MATCH c = (dst)-[:TRANSFERRED*2..3]->(src)
+         WHERE all(r IN relationships(c) WHERE r.at >= instant - duration('P7D') AND r.at < instant
+                                             AND r.amount >= montant * 0.5)
+       } AS ferme_un_cycle;
+
+// résultat
++-------------------------------------------------------------------------+
+| comptes_sur_appareil | emetteurs_24h | distance_fraude | ferme_un_cycle |
++-------------------------------------------------------------------------+
+| 4                    | 1             | 1               | FALSE          |
++-------------------------------------------------------------------------+
+
+1 row
+ready to start consuming query after 1 ms, results consumed after another 2 ms
+
+
+// N07
+MATCH (u:User)-[:OWNS]->(w:Wallet)-[:TRANSFERRED]-(:Wallet)<-[:OWNS]-(f:User {flagged: true})
+WHERE u <> f
+RETURN u.code AS compte, u.status AS statut, u.flagged AS deja_signale,
+       count(DISTINCT f) AS contacts_signales, collect(DISTINCT f.code) AS avec
+ORDER BY contacts_signales DESC, compte
+LIMIT 10;
+
+// résultat
++----------------------------------------------------------------------------------------------------------------------+
+| compte    | statut      | deja_signale | contacts_signales | avec                                                    |
++----------------------------------------------------------------------------------------------------------------------+
+| "CLI-019" | "SUSPENDED" | TRUE         | 5                 | ["CLI-018", "CLI-024", "CLI-025", "CLI-026", "CLI-027"] |
+| "CLI-021" | "SUSPENDED" | TRUE         | 2                 | ["CLI-022", "CLI-023"]                                  |
+| "CLI-022" | "SUSPENDED" | TRUE         | 2                 | ["CLI-021", "CLI-023"]                                  |
+| "CLI-023" | "SUSPENDED" | TRUE         | 2                 | ["CLI-021", "CLI-022"]                                  |
+| "CLI-001" | "ACTIVE"    | FALSE        | 1                 | ["CLI-020"]                                             |
+| "CLI-004" | "ACTIVE"    | FALSE        | 1                 | ["CLI-020"]                                             |
+| "CLI-005" | "ACTIVE"    | FALSE        | 1                 | ["CLI-020"]                                             |
+| "CLI-006" | "ACTIVE"    | FALSE        | 1                 | ["CLI-020"]                                             |
+| "CLI-010" | "ACTIVE"    | FALSE        | 1                 | ["CLI-020"]                                             |
+| "CLI-013" | "ACTIVE"    | FALSE        | 1                 | ["CLI-020"]                                             |
++----------------------------------------------------------------------------------------------------------------------+
+
+10 rows
+ready to start consuming query after 1 ms, results consumed after another 2 ms
+
+
+// N08
+MATCH (u:User {code: 'CLI-014'})-[:OWNS]->(src:Wallet), (dst:Wallet {number: 'MW-000003'})
+MERGE (d:Device {device_id: 'DEV-000020'})
+MERGE (u)-[us:USES]->(d)
+  ON CREATE SET us.first_seen = datetime('2026-12-21T09:00:00Z'), us.trusted = true
+  SET us.last_seen = datetime('2026-12-21T09:00:00Z')
+MERGE (src)-[t:TRANSFERRED {ref: 'TX-90000001'}]->(dst)
+  ON CREATE SET t.amount = 350.0, t.at = datetime('2026-12-21T09:00:00Z'),
+                t.status = 'COMPLETED', t.score = 0
+RETURN src.number AS de, dst.number AS vers, t.ref AS reference, t.amount AS montant;
+
+// résultat
++-----------------------------------------------------+
+| de          | vers        | reference     | montant |
++-----------------------------------------------------+
+| "MW-000014" | "MW-000003" | "TX-90000001" | 350.0   |
++-----------------------------------------------------+
+
+1 row
+ready to start consuming query after 1 ms, results consumed after another 1 ms
+Created 1 relationships, Set 6 properties
+
+
+// N09
+MATCH p = (f:User {code: 'CLI-018'})-[:OWNS|TRANSFERRED|USES|FUNDED_BY*1..5]-(x)
+WHERE x:User
+RETURN DISTINCT x.code AS compte_lie, x.status AS statut, x.flagged AS signale, min(length(p)) AS distance
+ORDER BY distance, compte_lie;
+
+// résultat
++-----------------------------------------------+
+| compte_lie | statut      | signale | distance |
++-----------------------------------------------+
+| "CLI-019"  | "SUSPENDED" | TRUE    | 3        |
+| "CLI-024"  | "SUSPENDED" | TRUE    | 4        |
+| "CLI-025"  | "SUSPENDED" | TRUE    | 4        |
+| "CLI-026"  | "SUSPENDED" | TRUE    | 4        |
+| "CLI-027"  | "SUSPENDED" | TRUE    | 4        |
++-----------------------------------------------+
+
+5 rows
+ready to start consuming query after 1 ms, results consumed after another 1 ms

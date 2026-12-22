@@ -1,0 +1,46 @@
+{
+  "transactions": 386,
+  "fraud_truth": 33,
+  "flagged": 23,
+  "true_positives": 22,
+  "false_positives": 1,
+  "false_negatives": 11,
+  "true_negatives": 352,
+  "precision": 0.957,
+  "recall": 0.667,
+  "f1": 0.786,
+  "by_scenario": {
+    "FRAUD_HISTORY": {
+      "total": 2,
+      "detected": 2
+    },
+    "LAUNDERING_CYCLE": {
+      "total": 6,
+      "detected": 5
+    },
+    "SHARED_DEVICE_RING": {
+      "total": 8,
+      "detected": 8
+    },
+    "SCAM_TO_MULE": {
+      "total": 6,
+      "detected": 0
+    },
+    "MULE_CASH_OUT": {
+      "total": 1,
+      "detected": 1
+    },
+    "IMPOSSIBLE_TRAVEL": {
+      "total": 1,
+      "detected": 1
+    },
+    "STOLEN_PHONE": {
+      "total": 7,
+      "detected": 3
+    },
+    "ACCOUNT_TAKEOVER": {
+      "total": 2,
+      "detected": 2
+    }
+  }
+}

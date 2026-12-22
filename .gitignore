@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.log
+.idea/
+.vscode/
+connection_logs.txt
+~$*
+
+# Documents du module (non publiés dans le dépôt)
+/*.pdf

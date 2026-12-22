@@ -1,0 +1,1679 @@
+
+====================================================================================================
+Q01 [CRUD — insertOne] Un nouveau client s'inscrit : son compte est créé avec un mot de passe haché (bcrypt).
+     Cas d'utilisation : UC1 S'inscrire
+====================================================================================================
+{
+  acknowledged: true,
+  insertedId: ObjectId('6b2ad548d082ab3d8753dcb6')
+}
+Insertion invalide rejetée par le validateur : Document failed validation
+
+====================================================================================================
+Q02 [CRUD — updateOne ($inc, $set) + insertOne, en transaction ACID] Le client CLI-014 transfère 350 MAD au client CLI-003 : débit, crédit et écriture de la transaction sont atomiques (tout ou rien).
+     Cas d'utilisation : UC2 Effectuer un transfert
+====================================================================================================
+Soldes avant : MW-000014=8281.12  MW-000003=6258.70
+Transfert validé (commit).
+Soldes après : MW-000014=7931.12  MW-000003=6608.70
+
+====================================================================================================
+Q03 [CRUD — updateMany] La prise de contrôle du compte CLI-005 étant établie, toutes les opérations retenues faites depuis l'appareil de l'attaquant (DEV-ATO-7731) sont rejetées et étiquetées comme fraude.
+     Cas d'utilisation : UC6 Traiter un dossier de fraude
+====================================================================================================
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 2,
+  modifiedCount: 2,
+  upsertedCount: 0
+}
+
+====================================================================================================
+Q04 [CRUD — deleteOne] L'administrateur supprime le compte CLI-028, créé par erreur et sans aucune opération.
+     Cas d'utilisation : UC9 Gérer les comptes (administrateur)
+====================================================================================================
+{
+  acknowledged: true,
+  deletedCount: 1
+}
+
+====================================================================================================
+Q05 [Recherche — $gte, $in, projection, tri, limite] L'analyste veut les 10 transactions de décembre au score de risque le plus élevé.
+     Cas d'utilisation : UC5 Consulter les alertes
+====================================================================================================
+[
+  {
+    reference: 'TX-00000335',
+    type: 'TRANSFER',
+    amount: Decimal128('2400.00'),
+    status: 'REJECTED',
+    context: {
+      city: 'Casablanca'
+    },
+    fraud: {
+      score: 100,
+      decision: 'BLOCK'
+    },
+    created_at: ISODate('2026-12-16T12:40:00.000Z')
+  },
+  {
+    reference: 'TX-00000332',
+    type: 'TRANSFER',
+    amount: Decimal128('2400.00'),
+    status: 'REJECTED',
+    context: {
+      city: 'Casablanca'
+    },
+    fraud: {
+      score: 100,
+      decision: 'BLOCK'
+    },
+    created_at: ISODate('2026-12-16T11:40:00.000Z')
+  },
+  {
+    reference: 'TX-00000317',
+    type: 'TRANSFER',
+    amount: Decimal128('2400.00'),
+    status: 'REJECTED',
+    context: {
+      city: 'Casablanca'
+    },
+    fraud: {
+      score: 100,
+      decision: 'BLOCK'
+    },
+    created_at: ISODate('2026-12-15T10:40:00.000Z')
+  },
+  {
+    reference: 'TX-00000315',
+    type: 'TRANSFER',
+    amount: Decimal128('2400.00'),
+    status: 'REJECTED',
+    context: {
+      city: 'Casablanca'
+    },
+    fraud: {
+      score: 100,
+      decision: 'BLOCK'
+    },
+    created_at: ISODate('2026-12-15T09:40:00.000Z')
+  },
+  {
+    reference: 'TX-00000352',
+    type: 'PAYMENT',
+    amount: Decimal128('1800.00'),
+    status: 'REJECTED',
+    context: {
+      city: 'Laâyoune'
+    },
+    fraud: {
+      score: 95,
+      decision: 'BLOCK'
+    },
+    created_at: ISODate('2026-12-17T13:25:00.000Z')
+  },
+  {
+    reference: 'TX-00000374',
+    type: 'TRANSFER',
+    amount: Decimal128('4000.00'),
+    status: 'REJECTED',
+    context: {
+      city: 'Oujda'
+    },
+    fraud: {
+      score: 93,
+      decision: 'BLOCK'
+    },
+    created_at: ISODate('2026-12-19T01:37:00.000Z')
+  },
+  {
+    reference: 'TX-00000373',
+    type: 'TRANSFER',
+    amount: Decimal128('7500.00'),
+    status: 'REJECTED',
+    context: {
+      city: 'Oujda'
+    },
+    fraud: {
+      score: 88,
+      decision: 'BLOCK'
+    },
+    created_at: ISODate('2026-12-19T01:34:00.000Z')
+  },
+  {
+    reference: 'TX-00000301',
+    type: 'TRANSFER',
+    amount: Decimal128('4800.00'),
+    status: 'REJECTED',
+    context: {
+      city: 'Tanger'
+    },
+    fraud: {
+      score: 85,
+      decision: 'BLOCK'
+    },
+    created_at: ISODate('2026-12-13T10:20:00.000Z')
+  },
+  {
+    reference: 'TX-00000300',
+    type: 'TRANSFER',
+    amount: Decimal128('4850.00'),
+    status: 'REJECTED',
+    context: {
+      city: 'Tanger'
+    },
+    fraud: {
+      score: 83,
+      decision: 'BLOCK'
+    },
+    created_at: ISODate('2026-12-13T09:40:00.000Z')
+  },
+  {
+    reference: 'TX-00000292',
+    type: 'TRANSFER',
+    amount: Decimal128('4800.00'),
+    status: 'REJECTED',
+    context: {
+      city: 'Tanger'
+    },
+    fraud: {
+      score: 75,
+      decision: 'BLOCK'
+    },
+    created_at: ISODate('2026-12-12T10:20:00.000Z')
+  }
+]
+
+====================================================================================================
+Q06 [Recherche — $and, plage de dates, montant] Le client CLI-011 consulte ses opérations d'au moins 400 MAD entre le 15 et le 20 décembre.
+     Cas d'utilisation : UC3 Consulter son historique
+====================================================================================================
+[
+  {
+    reference: 'TX-00000364',
+    type: 'PAYMENT',
+    amount: Decimal128('620.00'),
+    status: 'COMPLETED',
+    fraud: {
+      score: 12
+    },
+    created_at: ISODate('2026-12-18T21:10:00.000Z')
+  },
+  {
+    reference: 'TX-00000365',
+    type: 'PAYMENT',
+    amount: Decimal128('790.00'),
+    status: 'COMPLETED',
+    fraud: {
+      score: 38
+    },
+    created_at: ISODate('2026-12-18T21:11:00.000Z')
+  },
+  {
+    reference: 'TX-00000366',
+    type: 'PAYMENT',
+    amount: Decimal128('480.00'),
+    status: 'COMPLETED',
+    fraud: {
+      score: 12
+    },
+    created_at: ISODate('2026-12-18T21:12:00.000Z')
+  },
+  {
+    reference: 'TX-00000367',
+    type: 'PAYMENT',
+    amount: Decimal128('480.00'),
+    status: 'COMPLETED',
+    fraud: {
+      score: 12
+    },
+    created_at: ISODate('2026-12-18T21:13:00.000Z')
+  },
+  {
+    reference: 'TX-00000368',
+    type: 'PAYMENT',
+    amount: Decimal128('900.00'),
+    status: 'REJECTED',
+    fraud: {
+      score: 64
+    },
+    created_at: ISODate('2026-12-18T21:14:00.000Z')
+  },
+  {
+    reference: 'TX-00000369',
+    type: 'PAYMENT',
+    amount: Decimal128('790.00'),
+    status: 'REJECTED',
+    fraud: {
+      score: 67
+    },
+    created_at: ISODate('2026-12-18T21:15:00.000Z')
+  },
+  {
+    reference: 'TX-00000370',
+    type: 'PAYMENT',
+    amount: Decimal128('900.00'),
+    status: 'REJECTED',
+    fraud: {
+      score: 55
+    },
+    created_at: ISODate('2026-12-18T21:16:00.000Z')
+  }
+]
+
+====================================================================================================
+Q07 [Recherche — $or] L'analyste retrouve toutes les opérations liées au téléphone partagé DEV-RING-X9 ou à l'adresse IP de l'attaquant 185.220.101.47.
+     Cas d'utilisation : UC7 Enquêter sur un appareil ou une adresse IP
+====================================================================================================
+[
+  {
+    reference: 'TX-00000314',
+    type: 'TOPUP',
+    amount: Decimal128('2500.00'),
+    status: 'REJECTED',
+    context: {
+      device_id: 'DEV-RING-X9',
+      ip: '196.64.6.40'
+    },
+    fraud: {
+      score: 60
+    },
+    created_at: ISODate('2026-12-15T09:05:00.000Z')
+  },
+  {
+    reference: 'TX-00000315',
+    type: 'TRANSFER',
+    amount: Decimal128('2400.00'),
+    status: 'REJECTED',
+    context: {
+      device_id: 'DEV-RING-X9',
+      ip: '196.64.6.40'
+    },
+    fraud: {
+      score: 100
+    },
+    created_at: ISODate('2026-12-15T09:40:00.000Z')
+  },
+  {
+    reference: 'TX-00000316',
+    type: 'TOPUP',
+    amount: Decimal128('2500.00'),
+    status: 'REJECTED',
+    context: {
+      device_id: 'DEV-RING-X9',
+      ip: '105.66.136.120'
+    },
+    fraud: {
+      score: 60
+    },
+    created_at: ISODate('2026-12-15T10:05:00.000Z')
+  },
+  {
+    reference: 'TX-00000317',
+    type: 'TRANSFER',
+    amount: Decimal128('2400.00'),
+    status: 'REJECTED',
+    context: {
+      device_id: 'DEV-RING-X9',
+      ip: '105.66.136.120'
+    },
+    fraud: {
+      score: 100
+    },
+    created_at: ISODate('2026-12-15T10:40:00.000Z')
+  },
+  {
+    reference: 'TX-00000329',
+    type: 'TOPUP',
+    amount: Decimal128('2500.00'),
+    status: 'REJECTED',
+    context: {
+      device_id: 'DEV-RING-X9',
+      ip: '196.64.139.61'
+    },
+    fraud: {
+      score: 60
+    },
+    created_at: ISODate('2026-12-16T11:05:00.000Z')
+  },
+  {
+    reference: 'TX-00000332',
+    type: 'TRANSFER',
+    amount: Decimal128('2400.00'),
+    status: 'REJECTED',
+    context: {
+      device_id: 'DEV-RING-X9',
+      ip: '196.64.139.61'
+    },
+    fraud: {
+      score: 100
+    },
+    created_at: ISODate('2026-12-16T11:40:00.000Z')
+  },
+  {
+    reference: 'TX-00000333',
+    type: 'TOPUP',
+    amount: Decimal128('2500.00'),
+    status: 'REJECTED',
+    context: {
+      device_id: 'DEV-RING-X9',
+      ip: '41.248.141.30'
+    },
+    fraud: {
+      score: 60
+    },
+    created_at: ISODate('2026-12-16T12:05:00.000Z')
+  },
+  {
+    reference: 'TX-00000335',
+    type: 'TRANSFER',
+    amount: Decimal128('2400.00'),
+    status: 'REJECTED',
+    context: {
+      device_id: 'DEV-RING-X9',
+      ip: '41.248.141.30'
+    },
+    fraud: {
+      score: 100
+    },
+    created_at: ISODate('2026-12-16T12:40:00.000Z')
+  },
+  {
+    reference: 'TX-00000373',
+    type: 'TRANSFER',
+    amount: Decimal128('7500.00'),
+    status: 'REJECTED',
+    context: {
+      device_id: 'DEV-ATO-7731',
+      ip: '185.220.101.47'
+    },
+    fraud: {
+      score: 88
+    },
+    created_at: ISODate('2026-12-19T01:34:00.000Z')
+  },
+  {
+    reference: 'TX-00000374',
+    type: 'TRANSFER',
+    amount: Decimal128('4000.00'),
+    status: 'REJECTED',
+    context: {
+      device_id: 'DEV-ATO-7731',
+      ip: '185.220.101.47'
+    },
+    fraud: {
+      score: 93
+    },
+    created_at: ISODate('2026-12-19T01:37:00.000Z')
+  }
+]
+
+====================================================================================================
+Q08 [Recherche — $in, $lte, projection d'exclusion] L'administrateur liste les clients verrouillés ou suspendus à faible niveau KYC, sans jamais afficher le hash du mot de passe.
+     Cas d'utilisation : UC9 Gérer les comptes (administrateur)
+====================================================================================================
+[
+  {
+    user_code: 'CLI-018',
+    full_name: 'Ghita Guessous',
+    email: 'ghita.guessous@gmail.com',
+    phone: '+212654289631',
+    role: 'CLIENT',
+    status: 'SUSPENDED',
+    failed_login_attempts: 0,
+    kyc_level: 1,
+    created_at: ISODate('2026-10-01T09:00:00.000Z'),
+    last_login_at: null,
+    address: {
+      city: 'Casablanca',
+      country: 'MA'
+    }
+  },
+  {
+    user_code: 'CLI-019',
+    full_name: 'Sara Bennani',
+    email: 'sara.bennani@outlook.com',
+    phone: '+212678758900',
+    role: 'CLIENT',
+    status: 'SUSPENDED',
+    failed_login_attempts: 0,
+    kyc_level: 1,
+    created_at: ISODate('2026-10-03T09:00:00.000Z'),
+    last_login_at: null,
+    address: {
+      city: 'Casablanca',
+      country: 'MA'
+    }
+  },
+  {
+    user_code: 'CLI-020',
+    full_name: 'Meryem El Amrani',
+    email: 'meryem.elamrani@menara.ma',
+    phone: '+212675576576',
+    role: 'CLIENT',
+    status: 'SUSPENDED',
+    failed_login_attempts: 0,
+    kyc_level: 1,
+    created_at: ISODate('2026-12-01T11:00:00.000Z'),
+    last_login_at: null,
+    address: {
+      city: 'Fès',
+      country: 'MA'
+    }
+  },
+  {
+    user_code: 'CLI-021',
+    full_name: 'Imane Tazi',
+    email: 'imane.tazi@menara.ma',
+    phone: '+212664599229',
+    role: 'CLIENT',
+    status: 'SUSPENDED',
+    failed_login_attempts: 0,
+    kyc_level: 1,
+    created_at: ISODate('2026-11-05T12:00:00.000Z'),
+    last_login_at: null,
+    address: {
+      city: 'Tanger',
+      country: 'MA'
+    }
+  },
+  {
+    user_code: 'CLI-022',
+    full_name: 'Imane El Amrani',
+    email: 'imane.elamrani@gmail.com',
+    phone: '+212640152415',
+    role: 'CLIENT',
+    status: 'SUSPENDED',
+    failed_login_attempts: 0,
+    kyc_level: 1,
+    created_at: ISODate('2026-11-03T12:00:00.000Z'),
+    last_login_at: null,
+    address: {
+      city: 'Tanger',
+      country: 'MA'
+    }
+  },
+  {
+    user_code: 'CLI-023',
+    full_name: 'Reda Lahlou',
+    email: 'reda.lahlou@gmail.com',
+    phone: '+212629326305',
+    role: 'CLIENT',
+    status: 'SUSPENDED',
+    failed_login_attempts: 0,
+    kyc_level: 1,
+    created_at: ISODate('2026-11-03T12:00:00.000Z'),
+    last_login_at: null,
+    address: {
+      city: 'Tanger',
+      country: 'MA'
+    }
+  },
+  {
+    user_code: 'CLI-024',
+    full_name: 'Houda Sefrioui',
+    email: 'houda.sefrioui@menara.ma',
+    phone: '+212687172047',
+    role: 'CLIENT',
+    status: 'SUSPENDED',
+    failed_login_attempts: 0,
+    kyc_level: 1,
+    created_at: ISODate('2026-12-14T09:00:00.000Z'),
+    last_login_at: null,
+    address: {
+      city: 'Casablanca',
+      country: 'MA'
+    }
+  },
+  {
+    user_code: 'CLI-025',
+    full_name: 'Adil Tazi',
+    email: 'adil.tazi@gmail.com',
+    phone: '+212676968603',
+    role: 'CLIENT',
+    status: 'SUSPENDED',
+    failed_login_attempts: 0,
+    kyc_level: 1,
+    created_at: ISODate('2026-12-14T10:00:00.000Z'),
+    last_login_at: null,
+    address: {
+      city: 'Casablanca',
+      country: 'MA'
+    }
+  },
+  {
+    user_code: 'CLI-026',
+    full_name: 'Youssef Lamrani',
+    email: 'youssef.lamrani@gmail.com',
+    phone: '+212683353800',
+    role: 'CLIENT',
+    status: 'SUSPENDED',
+    failed_login_attempts: 0,
+    kyc_level: 1,
+    created_at: ISODate('2026-12-14T11:00:00.000Z'),
+    last_login_at: null,
+    address: {
+      city: 'Casablanca',
+      country: 'MA'
+    }
+  },
+  {
+    user_code: 'CLI-027',
+    full_name: 'Hamza Lamrani',
+    email: 'hamza.lamrani@menara.ma',
+    phone: '+212629996329',
+    role: 'CLIENT',
+    status: 'SUSPENDED',
+    failed_login_attempts: 0,
+    kyc_level: 1,
+    created_at: ISODate('2026-12-14T12:00:00.000Z'),
+    last_login_at: null,
+    address: {
+      city: 'Casablanca',
+      country: 'MA'
+    }
+  }
+]
+
+====================================================================================================
+Q09 [Imbriqués — $elemMatch sur un tableau de sous-documents] L'analyste veut les transactions dont AU MOINS UN motif vient du graphe Neo4j avec un poids d'au moins 25 points (les deux conditions sur le MÊME motif).
+     Cas d'utilisation : UC5 Consulter les alertes
+====================================================================================================
+[
+  {
+    reference: 'TX-00000315',
+    amount: Decimal128('2400.00'),
+    fraud: {
+      score: 100,
+      reasons: [
+        {
+          code: 'RECENT_ALERT',
+          points: 30
+        },
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'SHARED_DEVICE',
+          points: 25
+        },
+        {
+          code: 'FRAUD_PROXIMITY',
+          points: 20
+        },
+        {
+          code: 'NEW_ACCOUNT_HIGH_AMOUNT',
+          points: 10
+        },
+        {
+          code: 'NEW_BENEFICIARY_HIGH_AMOUNT',
+          points: 10
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000317',
+    amount: Decimal128('2400.00'),
+    fraud: {
+      score: 100,
+      reasons: [
+        {
+          code: 'RECENT_ALERT',
+          points: 30
+        },
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'SHARED_DEVICE',
+          points: 25
+        },
+        {
+          code: 'FRAUD_PROXIMITY',
+          points: 20
+        },
+        {
+          code: 'NEW_ACCOUNT_HIGH_AMOUNT',
+          points: 10
+        },
+        {
+          code: 'NEW_BENEFICIARY_HIGH_AMOUNT',
+          points: 10
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000332',
+    amount: Decimal128('2400.00'),
+    fraud: {
+      score: 100,
+      reasons: [
+        {
+          code: 'RECENT_ALERT',
+          points: 30
+        },
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'SHARED_DEVICE',
+          points: 25
+        },
+        {
+          code: 'FRAUD_PROXIMITY',
+          points: 20
+        },
+        {
+          code: 'NEW_ACCOUNT_HIGH_AMOUNT',
+          points: 10
+        },
+        {
+          code: 'NEW_BENEFICIARY_HIGH_AMOUNT',
+          points: 10
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000335',
+    amount: Decimal128('2400.00'),
+    fraud: {
+      score: 100,
+      reasons: [
+        {
+          code: 'RECENT_ALERT',
+          points: 30
+        },
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'SHARED_DEVICE',
+          points: 25
+        },
+        {
+          code: 'FRAUD_PROXIMITY',
+          points: 20
+        },
+        {
+          code: 'NEW_ACCOUNT_HIGH_AMOUNT',
+          points: 10
+        },
+        {
+          code: 'NEW_BENEFICIARY_HIGH_AMOUNT',
+          points: 10
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000301',
+    amount: Decimal128('4800.00'),
+    fraud: {
+      score: 85,
+      reasons: [
+        {
+          code: 'CIRCULAR_FLOW',
+          points: 40
+        },
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'ANOMALY_MODEL',
+          points: 20
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000300',
+    amount: Decimal128('4850.00'),
+    fraud: {
+      score: 83,
+      reasons: [
+        {
+          code: 'CIRCULAR_FLOW',
+          points: 40
+        },
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'ANOMALY_MODEL',
+          points: 18
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000292',
+    amount: Decimal128('4800.00'),
+    fraud: {
+      score: 75,
+      reasons: [
+        {
+          code: 'CIRCULAR_FLOW',
+          points: 40
+        },
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'NEW_BENEFICIARY_HIGH_AMOUNT',
+          points: 10
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000314',
+    amount: Decimal128('2500.00'),
+    fraud: {
+      score: 60,
+      reasons: [
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'SHARED_DEVICE',
+          points: 25
+        },
+        {
+          code: 'NEW_ACCOUNT_HIGH_AMOUNT',
+          points: 10
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000316',
+    amount: Decimal128('2500.00'),
+    fraud: {
+      score: 60,
+      reasons: [
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'SHARED_DEVICE',
+          points: 25
+        },
+        {
+          code: 'NEW_ACCOUNT_HIGH_AMOUNT',
+          points: 10
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000329',
+    amount: Decimal128('2500.00'),
+    fraud: {
+      score: 60,
+      reasons: [
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'SHARED_DEVICE',
+          points: 25
+        },
+        {
+          code: 'NEW_ACCOUNT_HIGH_AMOUNT',
+          points: 10
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000333',
+    amount: Decimal128('2500.00'),
+    fraud: {
+      score: 60,
+      reasons: [
+        {
+          code: 'HIGH_AMOUNT',
+          points: 25
+        },
+        {
+          code: 'SHARED_DEVICE',
+          points: 25
+        },
+        {
+          code: 'NEW_ACCOUNT_HIGH_AMOUNT',
+          points: 10
+        }
+      ]
+    }
+  },
+  {
+    reference: 'TX-00000298',
+    amount: Decimal128('4900.00'),
+    fraud: {
+      score: 40,
+      reasons: [
+        {
+          code: 'CIRCULAR_FLOW',
+          points: 40
+        }
+      ]
+    }
+  }
+]
+
+====================================================================================================
+Q10 [Imbriqués — mise à jour dans un tableau (opérateur positionnel $)] Le client CLI-016 confirme que DEV-NEWPHONE-2201 est son nouveau téléphone : l'appareil est marqué « confirmé » (trusted), information présentée aux analystes dans ses dossiers.
+     Cas d'utilisation : UC4 Gérer ses appareils
+====================================================================================================
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+{
+  user_code: 'CLI-016',
+  devices: [
+    {
+      device_id: 'DEV-000024',
+      model: 'Huawei Nova 11',
+      os: 'EMUI 13',
+      first_seen: ISODate('2025-11-13T10:00:00.000Z'),
+      last_seen: ISODate('2026-12-12T14:46:00.000Z'),
+      trusted: true
+    },
+    {
+      device_id: 'DEV-NEWPHONE-2201',
+      model: 'Xiaomi Redmi Note 13',
+      os: 'Android 14',
+      first_seen: ISODate('2026-12-14T22:40:00.000Z'),
+      last_seen: ISODate('2026-12-21T09:00:00.000Z'),
+      trusted: true
+    }
+  ]
+}
+
+====================================================================================================
+Q11 [Imbriqués — $push dans un tableau + $set] L'analyste ANA-002 prend en charge le dossier ouvert FC-0023 : il est assigné et une note est ajoutée à son historique.
+     Cas d'utilisation : UC6 Traiter un dossier de fraude
+====================================================================================================
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+{
+  case_number: 'FC-0023',
+  status: 'IN_REVIEW',
+  notes: [
+    {
+      author_id: null,
+      action: 'OPENED',
+      text: 'Dossier ouvert automatiquement (score 93, décision BLOCK).',
+      created_at: ISODate('2026-12-19T01:37:00.000Z')
+    },
+    {
+      author_id: ObjectId('68b552800000000000000002'),
+      action: 'ASSIGNED',
+      text: 'Pris en charge par Youssef Benali. Appel du client en cours.',
+      created_at: ISODate('2026-12-21T09:00:00.000Z')
+    }
+  ]
+}
+
+====================================================================================================
+Q12 [Imbriqués — requête sur un sous-document (notation pointée)] L'analyste veut savoir quels comptes ont enregistré le téléphone DEV-RING-X9.
+     Cas d'utilisation : UC7 Enquêter sur un appareil
+====================================================================================================
+[
+  {
+    user_code: 'CLI-024',
+    full_name: 'Houda Sefrioui',
+    status: 'SUSPENDED',
+    created_at: ISODate('2026-12-14T09:00:00.000Z'),
+    devices: [
+      {
+        device_id: 'DEV-RING-X9',
+        model: 'Samsung Galaxy A14'
+      }
+    ]
+  },
+  {
+    user_code: 'CLI-025',
+    full_name: 'Adil Tazi',
+    status: 'SUSPENDED',
+    created_at: ISODate('2026-12-14T10:00:00.000Z'),
+    devices: [
+      {
+        device_id: 'DEV-RING-X9',
+        model: 'Samsung Galaxy A14'
+      }
+    ]
+  },
+  {
+    user_code: 'CLI-026',
+    full_name: 'Youssef Lamrani',
+    status: 'SUSPENDED',
+    created_at: ISODate('2026-12-14T11:00:00.000Z'),
+    devices: [
+      {
+        device_id: 'DEV-RING-X9',
+        model: 'Samsung Galaxy A14'
+      }
+    ]
+  },
+  {
+    user_code: 'CLI-027',
+    full_name: 'Hamza Lamrani',
+    status: 'SUSPENDED',
+    created_at: ISODate('2026-12-14T12:00:00.000Z'),
+    devices: [
+      {
+        device_id: 'DEV-RING-X9',
+        model: 'Samsung Galaxy A14'
+      }
+    ]
+  }
+]
+
+====================================================================================================
+Q13 [Relations — $lookup (3 collections référencées)] L'analyste ouvre les dossiers en cours avec la transaction, le client concerné et l'analyste assigné (le hash du mot de passe n'est jamais remonté).
+     Cas d'utilisation : UC6 Traiter un dossier de fraude
+====================================================================================================
+[
+  {
+    case_number: 'FC-0023',
+    score: 93,
+    reason_codes: [
+      'RECENT_ALERT',
+      'HIGH_AMOUNT',
+      'ANOMALY_MODEL',
+      'NIGHT_HOUR',
+      'FAR_FROM_HOME'
+    ],
+    status: 'IN_REVIEW',
+    priority: 'HIGH',
+    client: {
+      user_code: 'CLI-005',
+      full_name: 'Ilyas Rami',
+      phone: '+212629936204',
+      status: 'ACTIVE'
+    },
+    analyste: 'Youssef Benali',
+    transaction: {
+      reference: 'TX-00000374',
+      montant: Decimal128('4000.00'),
+      ville: 'Oujda',
+      date: ISODate('2026-12-19T01:37:00.000Z')
+    }
+  },
+  {
+    case_number: 'FC-0022',
+    score: 88,
+    reason_codes: [
+      'HIGH_AMOUNT',
+      'ANOMALY_MODEL',
+      'NEW_DEVICE',
+      'NIGHT_HOUR',
+      'NEW_BENEFICIARY_HIGH_AMOUNT',
+      'FAR_FROM_HOME'
+    ],
+    status: 'IN_REVIEW',
+    priority: 'HIGH',
+    client: {
+      user_code: 'CLI-005',
+      full_name: 'Ilyas Rami',
+      phone: '+212629936204',
+      status: 'ACTIVE'
+    },
+    analyste: 'Imane El Idrissi',
+    transaction: {
+      reference: 'TX-00000373',
+      montant: Decimal128('7500.00'),
+      ville: 'Oujda',
+      date: ISODate('2026-12-19T01:34:00.000Z')
+    }
+  }
+]
+
+====================================================================================================
+Q14 [Relations — $lookup en chaîne (transaction -> portefeuille -> client)] L'analyste identifie les bénéficiaires vers lesquels des transferts ont été bloqués ou rejetés.
+     Cas d'utilisation : UC8 Analyser les réseaux de fraude
+====================================================================================================
+[
+  {
+    beneficiaire: 'CLI-019',
+    nom: 'Sara Bennani',
+    portefeuille: 'MW-000019',
+    statut_portefeuille: 'FROZEN',
+    transferts_bloques: 5,
+    montant_total: Decimal128('18600.00'),
+    nb_emetteurs: 5
+  },
+  {
+    beneficiaire: 'CLI-020',
+    nom: 'Meryem El Amrani',
+    portefeuille: 'MW-000020',
+    statut_portefeuille: 'FROZEN',
+    transferts_bloques: 2,
+    montant_total: Decimal128('11500.00'),
+    nb_emetteurs: 1
+  },
+  {
+    beneficiaire: 'CLI-022',
+    nom: 'Imane El Amrani',
+    portefeuille: 'MW-000022',
+    statut_portefeuille: 'FROZEN',
+    transferts_bloques: 2,
+    montant_total: Decimal128('9800.00'),
+    nb_emetteurs: 1
+  },
+  {
+    beneficiaire: 'CLI-021',
+    nom: 'Imane Tazi',
+    portefeuille: 'MW-000021',
+    statut_portefeuille: 'FROZEN',
+    transferts_bloques: 2,
+    montant_total: Decimal128('9600.00'),
+    nb_emetteurs: 1
+  },
+  {
+    beneficiaire: 'CLI-023',
+    nom: 'Reda Lahlou',
+    portefeuille: 'MW-000023',
+    statut_portefeuille: 'FROZEN',
+    transferts_bloques: 1,
+    montant_total: Decimal128('4850.00'),
+    nb_emetteurs: 1
+  }
+]
+
+====================================================================================================
+Q15 [Agrégation — $match, $group, $project, $sort] Le responsable suit chaque jour de décembre : nombre d'opérations, volume, alertes et taux d'alerte.
+     Cas d'utilisation : UC10 Consulter le tableau de bord
+====================================================================================================
+[
+  {
+    jour: '2026-12-01',
+    operations: 8,
+    volume_mad: Decimal128('6419.65'),
+    alertes: 0,
+    score_moyen: 1.5,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-02',
+    operations: 13,
+    volume_mad: Decimal128('5774.62'),
+    alertes: 0,
+    score_moyen: 0,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-03',
+    operations: 8,
+    volume_mad: Decimal128('2467.60'),
+    alertes: 0,
+    score_moyen: 3.8,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-04',
+    operations: 3,
+    volume_mad: Decimal128('1464.58'),
+    alertes: 0,
+    score_moyen: 8.3,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-05',
+    operations: 6,
+    volume_mad: Decimal128('2570.47'),
+    alertes: 0,
+    score_moyen: 0,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-06',
+    operations: 11,
+    volume_mad: Decimal128('4002.03'),
+    alertes: 0,
+    score_moyen: 1.1,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-07',
+    operations: 3,
+    volume_mad: Decimal128('984.66'),
+    alertes: 0,
+    score_moyen: 0,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-08',
+    operations: 5,
+    volume_mad: Decimal128('4200.00'),
+    alertes: 0,
+    score_moyen: 5,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-09',
+    operations: 10,
+    volume_mad: Decimal128('4826.40'),
+    alertes: 0,
+    score_moyen: 0,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-10',
+    operations: 1,
+    volume_mad: Decimal128('70.45'),
+    alertes: 0,
+    score_moyen: 0,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-11',
+    operations: 10,
+    volume_mad: Decimal128('5417.14'),
+    alertes: 0,
+    score_moyen: 0,
+    taux_alerte_pct: 0
+  },
+  {
+    jour: '2026-12-12',
+    operations: 10,
+    volume_mad: Decimal128('21311.05'),
+    alertes: 2,
+    score_moyen: 20.4,
+    taux_alerte_pct: 20
+  },
+  {
+    jour: '2026-12-13',
+    operations: 12,
+    volume_mad: Decimal128('21894.92'),
+    alertes: 3,
+    score_moyen: 17.3,
+    taux_alerte_pct: 25
+  },
+  {
+    jour: '2026-12-14',
+    operations: 4,
+    volume_mad: Decimal128('6632.57'),
+    alertes: 1,
+    score_moyen: 15,
+    taux_alerte_pct: 25
+  },
+  {
+    jour: '2026-12-15',
+    operations: 13,
+    volume_mad: Decimal128('15864.95'),
+    alertes: 4,
+    score_moyen: 27,
+    taux_alerte_pct: 30.8
+  },
+  {
+    jour: '2026-12-16',
+    operations: 24,
+    volume_mad: Decimal128('28441.99'),
+    alertes: 5,
+    score_moyen: 20.5,
+    taux_alerte_pct: 20.8
+  },
+  {
+    jour: '2026-12-17',
+    operations: 9,
+    volume_mad: Decimal128('8385.71'),
+    alertes: 1,
+    score_moyen: 16.1,
+    taux_alerte_pct: 11.1
+  },
+  {
+    jour: '2026-12-18',
+    operations: 14,
+    volume_mad: Decimal128('7608.37'),
+    alertes: 3,
+    score_moyen: 18.6,
+    taux_alerte_pct: 21.4
+  },
+  {
+    jour: '2026-12-19',
+    operations: 14,
+    volume_mad: Decimal128('18992.17'),
+    alertes: 2,
+    score_moyen: 14.6,
+    taux_alerte_pct: 14.3
+  }
+]
+
+====================================================================================================
+Q16 [Agrégation — $unwind sur le tableau des motifs] Quels motifs déclenchent le plus d'alertes, et avec quel poids moyen ?
+     Cas d'utilisation : UC10 Consulter le tableau de bord
+====================================================================================================
+[
+  {
+    motif: 'HIGH_AMOUNT',
+    source: 'RULE',
+    occurrences: 20,
+    points_moyens: 25
+  },
+  {
+    motif: 'ANOMALY_MODEL',
+    source: 'MODEL',
+    occurrences: 11,
+    points_moyens: 19.3
+  },
+  {
+    motif: 'NEW_ACCOUNT_HIGH_AMOUNT',
+    source: 'RULE',
+    occurrences: 8,
+    points_moyens: 10
+  },
+  {
+    motif: 'NEW_BENEFICIARY_HIGH_AMOUNT',
+    source: 'RULE',
+    occurrences: 8,
+    points_moyens: 10
+  },
+  {
+    motif: 'SHARED_DEVICE',
+    source: 'GRAPH',
+    occurrences: 8,
+    points_moyens: 25
+  },
+  {
+    motif: 'RECENT_ALERT',
+    source: 'RULE',
+    occurrences: 7,
+    points_moyens: 30
+  },
+  {
+    motif: 'CIRCULAR_FLOW',
+    source: 'GRAPH',
+    occurrences: 4,
+    points_moyens: 40
+  },
+  {
+    motif: 'FRAUD_PROXIMITY',
+    source: 'GRAPH',
+    occurrences: 4,
+    points_moyens: 20
+  },
+  {
+    motif: 'NEW_DEVICE',
+    source: 'RULE',
+    occurrences: 3,
+    points_moyens: 15
+  },
+  {
+    motif: 'VELOCITY_BURST',
+    source: 'RULE',
+    occurrences: 3,
+    points_moyens: 25
+  },
+  {
+    motif: 'FAR_FROM_HOME',
+    source: 'RULE',
+    occurrences: 2,
+    points_moyens: 8
+  },
+  {
+    motif: 'NIGHT_HOUR',
+    source: 'RULE',
+    occurrences: 2,
+    points_moyens: 10
+  },
+  {
+    motif: 'IMPOSSIBLE_TRAVEL',
+    source: 'RULE',
+    occurrences: 1,
+    points_moyens: 35
+  },
+  {
+    motif: 'MULE_PATTERN',
+    source: 'GRAPH',
+    occurrences: 1,
+    points_moyens: 20
+  },
+  {
+    motif: 'UNUSUAL_AMOUNT',
+    source: 'RULE',
+    occurrences: 1,
+    points_moyens: 12
+  }
+]
+
+====================================================================================================
+Q17 [Agrégation — performance des analystes ($group + $lookup)] Le responsable mesure, pour chaque analyste, les dossiers clôturés, la part de fraudes confirmées et le délai moyen de traitement.
+     Cas d'utilisation : UC10 Consulter le tableau de bord
+====================================================================================================
+[
+  {
+    analyste: 'Khadija Ouazzani',
+    dossiers_clotures: 7,
+    fraudes_confirmees: 7,
+    faux_positifs: 0,
+    delai_moyen_h: 11
+  },
+  {
+    analyste: 'Youssef Benali',
+    dossiers_clotures: 7,
+    fraudes_confirmees: 6,
+    faux_positifs: 1,
+    delai_moyen_h: 14
+  },
+  {
+    analyste: 'Imane El Idrissi',
+    dossiers_clotures: 7,
+    fraudes_confirmees: 7,
+    faux_positifs: 0,
+    delai_moyen_h: 11.4
+  }
+]
+
+====================================================================================================
+Q18 [Agrégation — montants protégés par type et par ville] Quel montant la détection a-t-elle empêché de sortir, par type d'opération et par ville ?
+     Cas d'utilisation : UC10 Consulter le tableau de bord
+====================================================================================================
+[
+  {
+    type: 'TRANSFER',
+    ville: 'Tanger',
+    operations: 5,
+    montant_protege: Decimal128('24250.00')
+  },
+  {
+    type: 'TRANSFER',
+    ville: 'Casablanca',
+    operations: 5,
+    montant_protege: Decimal128('18600.00')
+  },
+  {
+    type: 'TRANSFER',
+    ville: 'Oujda',
+    operations: 2,
+    montant_protege: Decimal128('11500.00')
+  },
+  {
+    type: 'TOPUP',
+    ville: 'Casablanca',
+    operations: 4,
+    montant_protege: Decimal128('10000.00')
+  },
+  {
+    type: 'WITHDRAWAL',
+    ville: 'Casablanca',
+    operations: 1,
+    montant_protege: Decimal128('8500.00')
+  },
+  {
+    type: 'WITHDRAWAL',
+    ville: 'Fès',
+    operations: 1,
+    montant_protege: Decimal128('5600.00')
+  },
+  {
+    type: 'PAYMENT',
+    ville: 'Agadir',
+    operations: 3,
+    montant_protege: Decimal128('2590.00')
+  },
+  {
+    type: 'PAYMENT',
+    ville: 'Laâyoune',
+    operations: 1,
+    montant_protege: Decimal128('1800.00')
+  }
+]
+
+====================================================================================================
+Q19 [Performance — createIndex + explain() avant / après] Requête la plus fréquente de l'application : l'historique d'un client, du plus récent au plus ancien. On compare le plan d'exécution sans puis avec l'index { user_id: 1, created_at: -1 }.
+     Cas d'utilisation : UC3 Consulter son historique
+====================================================================================================
+AVANT l'index :
+{
+  plan: 'SORT <- COLLSCAN',
+  documents_examines: 387,
+  cles_examinees: 0,
+  resultats: 19,
+  temps_ms: 0
+}
+APRÈS l'index :
+{
+  plan: 'LIMIT <- FETCH <- IXSCAN',
+  documents_examines: 19,
+  cles_examinees: 19,
+  resultats: 19,
+  temps_ms: 1
+}
+
+====================================================================================================
+Q20 [Sécurité — journalisation : historique des connexions] L'administrateur consulte l'historique des connexions du client CLI-005 : on voit les 4 échecs puis la connexion réussie depuis un appareil inconnu juste avant la fraude.
+     Cas d'utilisation : UC11 Auditer les accès
+====================================================================================================
+[
+  {
+    action: 'LOGIN_SUCCESS',
+    success: true,
+    ip: '185.220.101.47',
+    device_id: 'DEV-ATO-7731',
+    details: {
+      new_device: true
+    },
+    timestamp: ISODate('2026-12-19T01:29:00.000Z')
+  },
+  {
+    action: 'LOGIN_FAILED',
+    success: false,
+    ip: '185.220.101.47',
+    device_id: 'DEV-ATO-7731',
+    details: {
+      reason: 'INVALID_PASSWORD'
+    },
+    timestamp: ISODate('2026-12-19T01:26:00.000Z')
+  },
+  {
+    action: 'LOGIN_FAILED',
+    success: false,
+    ip: '185.220.101.47',
+    device_id: 'DEV-ATO-7731',
+    details: {
+      reason: 'INVALID_PASSWORD'
+    },
+    timestamp: ISODate('2026-12-19T01:24:00.000Z')
+  },
+  {
+    action: 'LOGIN_FAILED',
+    success: false,
+    ip: '185.220.101.47',
+    device_id: 'DEV-ATO-7731',
+    details: {
+      reason: 'INVALID_PASSWORD'
+    },
+    timestamp: ISODate('2026-12-19T01:22:00.000Z')
+  },
+  {
+    action: 'LOGIN_FAILED',
+    success: false,
+    ip: '185.220.101.47',
+    device_id: 'DEV-ATO-7731',
+    details: {
+      reason: 'INVALID_PASSWORD'
+    },
+    timestamp: ISODate('2026-12-19T01:20:00.000Z')
+  },
+  {
+    action: 'LOGIN_SUCCESS',
+    success: true,
+    ip: '105.66.246.28',
+    device_id: 'DEV-00000E',
+    details: {},
+    timestamp: ISODate('2026-12-17T07:59:00.000Z')
+  },
+  {
+    action: 'LOGIN_SUCCESS',
+    success: true,
+    ip: '105.66.246.28',
+    device_id: 'DEV-00000E',
+    details: {},
+    timestamp: ISODate('2026-11-27T07:27:00.000Z')
+  },
+  {
+    action: 'LOGIN_SUCCESS',
+    success: true,
+    ip: '105.66.246.28',
+    device_id: 'DEV-00000E',
+    details: {},
+    timestamp: ISODate('2026-11-03T07:17:00.000Z')
+  }
+]
+
+====================================================================================================
+Q21 [Sécurité — détection de force brute sur le journal] Quelles adresses IP ont échoué au moins 3 fois à se connecter dans les 72 dernières heures, et sur quels comptes ?
+     Cas d'utilisation : UC11 Auditer les accès
+====================================================================================================
+[
+  {
+    ip: '45.141.84.12',
+    echecs: 6,
+    comptes_vises: [
+      'admin@walletguard.ma',
+      'amine.cherkaoui@menara.ma'
+    ],
+    premiere: ISODate('2026-12-20T02:02:00.000Z'),
+    derniere: ISODate('2026-12-20T03:12:00.000Z')
+  },
+  {
+    ip: '185.220.101.47',
+    echecs: 4,
+    comptes_vises: [
+      'ilyas.rami@outlook.com'
+    ],
+    premiere: ISODate('2026-12-19T01:20:00.000Z'),
+    derniere: ISODate('2026-12-19T01:26:00.000Z')
+  }
+]
+
+====================================================================================================
+Q22 [Sécurité — accès aux données selon le rôle] Contrôle d'accès : un ANALYSTE ne voit que les dossiers qui lui sont assignés et les dossiers non attribués ; un ADMIN voit tout ; un CLIENT ne voit aucun dossier. Le filtre dépend du rôle lu en base, pas d'un paramètre envoyé par l'utilisateur.
+     Cas d'utilisation : UC6 Traiter un dossier de fraude
+====================================================================================================
+{
+  'ANA-003 (ANALYST, 5 derniers)': [
+    {
+      case_number: 'FC-0021',
+      status: 'CONFIRMED_FRAUD',
+      priority: 'MEDIUM'
+    },
+    {
+      case_number: 'FC-0018',
+      status: 'CONFIRMED_FRAUD',
+      priority: 'HIGH'
+    },
+    {
+      case_number: 'FC-0015',
+      status: 'CONFIRMED_FRAUD',
+      priority: 'MEDIUM'
+    },
+    {
+      case_number: 'FC-0012',
+      status: 'CONFIRMED_FRAUD',
+      priority: 'HIGH'
+    },
+    {
+      case_number: 'FC-0009',
+      status: 'CONFIRMED_FRAUD',
+      priority: 'MEDIUM'
+    }
+  ],
+  'ADM-001 (ADMIN, 5 derniers)': [
+    {
+      case_number: 'FC-0023',
+      status: 'IN_REVIEW',
+      priority: 'HIGH'
+    },
+    {
+      case_number: 'FC-0022',
+      status: 'IN_REVIEW',
+      priority: 'HIGH'
+    },
+    {
+      case_number: 'FC-0021',
+      status: 'CONFIRMED_FRAUD',
+      priority: 'MEDIUM'
+    },
+    {
+      case_number: 'FC-0020',
+      status: 'CONFIRMED_FRAUD',
+      priority: 'MEDIUM'
+    },
+    {
+      case_number: 'FC-0019',
+      status: 'CONFIRMED_FRAUD',
+      priority: 'MEDIUM'
+    }
+  ],
+  'CLI-004 (CLIENT)': []
+}
+
+====================================================================================================
+Q23 [Sécurité — traçabilité des actions du personnel] L'administrateur vérifie, pour chaque membre du personnel, son rôle, sa dernière connexion et le nombre d'actions sensibles qu'il a effectuées (assignation, clôture, gel, suspension).
+     Cas d'utilisation : UC11 Auditer les accès
+====================================================================================================
+[
+  {
+    user_code: 'ADM-001',
+    full_name: 'Omar Tazi',
+    role: 'ADMIN',
+    last_login_at: ISODate('2026-12-20T07:46:00.000Z'),
+    actions_sensibles: 20
+  },
+  {
+    user_code: 'ADM-002',
+    full_name: 'Sara Lahlou',
+    role: 'ADMIN',
+    last_login_at: ISODate('2026-12-20T07:53:00.000Z'),
+    actions_sensibles: 0
+  },
+  {
+    user_code: 'ANA-001',
+    full_name: 'Imane El Idrissi',
+    role: 'ANALYST',
+    last_login_at: ISODate('2026-12-20T07:49:00.000Z'),
+    actions_sensibles: 15
+  },
+  {
+    user_code: 'ANA-002',
+    full_name: 'Youssef Benali',
+    role: 'ANALYST',
+    last_login_at: ISODate('2026-12-20T07:36:00.000Z'),
+    actions_sensibles: 14
+  },
+  {
+    user_code: 'ANA-003',
+    full_name: 'Khadija Ouazzani',
+    role: 'ANALYST',
+    last_login_at: ISODate('2026-12-20T07:41:00.000Z'),
+    actions_sensibles: 14
+  }
+]
+
+Fin du script : 23 requêtes exécutées.

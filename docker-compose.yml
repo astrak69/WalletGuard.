@@ -1,0 +1,45 @@
+# Infrastructure de développement : MongoDB (base principale) + Neo4j (base graphe).
+# Les ports ne sont exposés que sur 127.0.0.1 : les bases ne sont pas joignables depuis le réseau.
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: wallet-mongo
+    # Replica set à un seul nœud : obligatoire pour les transactions multi-documents
+    # (débit + crédit atomiques d'un transfert) et pour les change streams (synchro vers Neo4j).
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo:/scripts:ro
+    healthcheck:
+      # Initialise le replica set au premier démarrage, puis vérifie qu'il est opérationnel.
+      test: >
+        mongosh --quiet --eval
+        "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]}).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 5s
+
+  neo4j:
+    image: neo4j:5-community
+    container_name: wallet-neo4j
+    environment:
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:-fraudgraph2026}"
+      NEO4J_server_memory_heap_max__size: "1G"
+    ports:
+      - "127.0.0.1:7474:7474"   # Neo4j Browser
+      - "127.0.0.1:7687:7687"   # protocole Bolt (driver Python, cypher-shell)
+    volumes:
+      - neo4j-data:/data
+      - ./neo4j:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mongo-data:
+  neo4j-data:

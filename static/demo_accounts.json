@@ -1,0 +1,58 @@
+[
+  {
+    "code": "CLI-004",
+    "email": "soufiane.idrissi@menara.ma",
+    "role": "CLIENT",
+    "name": "Soufiane Idrissi",
+    "description": "Client — profil habituel"
+  },
+  {
+    "code": "CLI-012",
+    "email": "hajar.rami@outlook.com",
+    "role": "CLIENT",
+    "name": "Hajar Rami",
+    "description": "Client — profil habituel"
+  },
+  {
+    "code": "CLI-016",
+    "email": "fatima.belkadi@menara.ma",
+    "role": "CLIENT",
+    "name": "Fatima Belkadi",
+    "description": "Client — faux positif du 14/12"
+  },
+  {
+    "code": "CLI-005",
+    "email": "ilyas.rami@outlook.com",
+    "role": "CLIENT",
+    "name": "Ilyas Rami",
+    "description": "Client — victime du piratage du 19/12"
+  },
+  {
+    "code": "CLI-007",
+    "email": "amine.cherkaoui@menara.ma",
+    "role": "CLIENT",
+    "name": "Amine Cherkaoui",
+    "description": "Client — compte verrouillé (force brute)"
+  },
+  {
+    "code": "ANA-001",
+    "email": "imane.elidrissi@walletguard.ma",
+    "role": "ANALYST",
+    "name": "Imane El Idrissi",
+    "description": "Analyste fraude"
+  },
+  {
+    "code": "ANA-002",
+    "email": "youssef.benali@walletguard.ma",
+    "role": "ANALYST",
+    "name": "Youssef Benali",
+    "description": "Analyste fraude"
+  },
+  {
+    "code": "ADM-001",
+    "email": "omar.tazi@walletguard.ma",
+    "role": "ADMIN",
+    "name": "Omar Tazi",
+    "description": "Administrateur"
+  }
+]
