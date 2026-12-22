@@ -709,7 +709,6 @@ def bloc_requete(q: dict, outil: str) -> None:
     cat = q.get("categorie", "").split(" — ")[0]
     entete = f"**{num} – {TITRES[num]}**" + (f" ({cat})" if cat else "")
     doc.p(f"{entete}. *{q['uc']}.* {q['besoin']}", keep=True, before=8, after=3)
-    doc.code(wrap_code(q["code"]))
     doc.figure(num, CAP / f"{num}.png", f"Résultat de {num} : {lower_first(TITRES[num])} ({outil})",
                px_per_cm=78)
     doc.p(f"**Explication** : {EXPLICATIONS[num]}")
@@ -769,8 +768,9 @@ CREATE INDEX transfer_at IF NOT EXISTS FOR ()-[t:TRANSFERRED]-() ON (t.at);""")
     doc.p("Le script `requetes_metier.js` contient 23 requêtes, exécutées dans l'ordre et sans erreur sur "
           "une base créée par `donnees_test.js` ; il peut être relancé sans erreur. Le tableau "
           f"{T('couverture')} montre la couverture des catégories exigées. Pour chaque requête : le besoin "
-          "et son cas d'utilisation, la requête complète, la capture du résultat sur les données de test, "
-          "puis les opérateurs et l'index utilisés (plans vérifiés avec `explain()`).")
+          "et son cas d'utilisation, la capture du résultat sur les données de test, puis les opérateurs "
+          "et l'index utilisés (plans vérifiés avec `explain()`). Le code complet de chaque requête figure "
+          "en annexe E, dans l'ordre et sous le même numéro.")
     doc.table("couverture", "Couverture des catégories de requêtes exigées",
               ["Catégorie", "Minimum (binôme)", "Réalisé", "Requêtes"],
               [["CRUD", "4", "4", "Q01 à Q04"], ["Recherche", "4", "4", "Q05 à Q08"],
@@ -791,8 +791,8 @@ CREATE INDEX transfer_at IF NOT EXISTS FOR ()-[t:TRANSFERRED]-() ON (t.at);""")
 
     doc.h2("4.3 Requêtes Cypher (Neo4j)")
     doc.p("Le script `requetes_metier.cypher` contient 9 requêtes, exécutées avec cypher-shell sur le graphe "
-          "créé par `donnees_test.cypher`. N06 et N08 sont celles qu'utilise l'application (signaux du "
-          "score et synchronisation) ; les autres servent l'enquête (UC8).")
+          "créé par `donnees_test.cypher` ; leur code complet figure en annexe F. N06 et N08 sont celles "
+          "qu'utilise l'application (signaux du score et synchronisation) ; les autres servent l'enquête (UC8).")
     for q in cq:
         for cut in (" Mêmes définitions", " Dans Neo4j Browser", " MERGE rend"):
             q["besoin"] = q["besoin"].split(cut)[0]
