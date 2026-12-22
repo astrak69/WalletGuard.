@@ -151,7 +151,7 @@ RETURN src.number AS de, dst.number AS vers, t.ref AS reference, t.amount AS mon
 // -------------------------------------------------------------------------------------
 // N09 — UC8 Analyser les réseaux de fraude (visualisation)
 // Besoin : afficher tous les comptes reliés au fraudeur historique CLI-018 (jusqu'à 5 relations).
-// Dans Neo4j Browser, le résultat s'affiche sous forme de graphe.
+// Dans Neo4j Browser, remplacer le RETURN par « RETURN p » affiche ces chemins sous forme de graphe.
 // -------------------------------------------------------------------------------------
 MATCH p = (f:User {code: 'CLI-018'})-[:OWNS|TRANSFERRED|USES|FUNDED_BY*1..5]-(x)
 WHERE x:User

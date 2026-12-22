@@ -31,7 +31,7 @@ NEO4J_PWD = "fraudgraph2026"  # mot de passe de développement, celui de docker-
 FONT = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 20)
 UI = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 16)
 CW, LH, PAD, BAR, GAP = 11, 26, 18, 34, 40   # largeur d'un caractère, interligne, marge, barre, gouttière
-MAX_LINES, ONE_COL, TWO_COL = 20, 100, 54     # lignes par colonne, caractères par ligne (1 ou 2 colonnes)
+MAX_LINES, ONE_COL, TWO_COL = 12, 100, 54     # lignes par colonne, caractères par ligne (1 ou 2 colonnes)
 
 BG, FG, BAR_BG, BAR_FG = "#282c34", "#dcdfe4", "#3b4048", "#b8bfcc"
 C_STR, C_NUM, C_DATE, C_TYPE, C_DIM = "#98c379", "#e5c07b", "#c678dd", "#56b6c2", "#8b929e"
