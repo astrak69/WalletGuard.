@@ -73,8 +73,8 @@ def _drop_theme_fonts(style) -> None:
 class Doc:
     """Document avec styles, numérotation des figures/tableaux et sections portrait/paysage."""
 
-    TEXT_W = 16.0       # largeur utile en portrait (A4, marges de 2,5 cm)
-    LAND_W = 24.7       # largeur utile en paysage
+    TEXT_W = 17.0       # largeur utile en portrait (A4, marges de 2 cm)
+    LAND_W = 25.7       # largeur utile en paysage
 
     def __init__(self, font: str = "Calibri", size: float = 11, figures: list[str] = (), tables: list[str] = ()):
         self.d = Document()
@@ -128,7 +128,7 @@ class Doc:
         sec = self.d.sections[0]
         sec.page_width, sec.page_height = Cm(21), Cm(29.7)
         for m in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
-            setattr(sec, m, Cm(2.5))
+            setattr(sec, m, Cm(2.0))
         sec.header_distance, sec.footer_distance = Cm(1.2), Cm(1.2)
 
     def header_footer(self, header_text: str, first_page_blank: bool = True) -> None:

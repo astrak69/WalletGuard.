@@ -360,15 +360,15 @@ def chapitre2() -> None:
                width=12.5)
     doc.p(f"Les figures {F('uc_client')} à {F('uc_admin')} détaillent chaque module. Côté client, "
           "l'ouverture d'un dossier de fraude étend l'opération lorsque le score atteint 40.")
-    doc.figure("uc_client", DIA / "cas_utilisation_client.png", "Cas d'utilisation du module client", width=11.5)
+    doc.figure("uc_client", DIA / "cas_utilisation_client.png", "Cas d'utilisation du module client", width=9)
     doc.p("Côté analyste, traiter un dossier inclut sa prise en charge et sa clôture ; le gel du "
           "portefeuille étend la clôture lorsque la fraude est confirmée.")
     doc.figure("uc_analyste", DIA / "cas_utilisation_analyste.png", "Cas d'utilisation du module analyste",
-               width=11.5)
+               width=9)
     doc.p("Le module d'administration regroupe la gestion des comptes, l'audit des accès, le tableau de "
           "bord et la supervision des dossiers.")
     doc.figure("uc_admin", DIA / "cas_utilisation_admin.png", "Cas d'utilisation du module administration",
-               width=11.5)
+               width=9)
 
     doc.h3("2.3.1 Descriptions textuelles")
     doc.p(f"Les tableaux {T('uc_auth')} à {T('uc_dossier')} décrivent les trois cas les plus importants.")
@@ -444,12 +444,12 @@ def chapitre3() -> None:
           "hash bcrypt, compte les échecs, journalise chaque tentative et renvoie un jeton JWT ; à chaque "
           "requête suivante, le compte et le rôle sont relus en base.")
     doc.figure("seq_auth", DIA / "sequence_authentification.png", "Diagramme de séquence « S'authentifier »",
-               width=12)
+               width=10.5)
     doc.p(f"La figure {F('seq_dossier')} suit le traitement d'un dossier : prise en charge conditionnelle (le "
           "dossier doit être ouvert), consultation du réseau dans Neo4j, puis clôture dans une transaction qui "
           "met à jour le dossier, l'opération et, si besoin, le portefeuille.")
     doc.figure("seq_dossier", DIA / "sequence_dossier.png",
-               "Diagramme de séquence « UC6 Traiter un dossier de fraude »", width=15)
+               "Diagramme de séquence « UC6 Traiter un dossier de fraude »", width=13)
     doc.p(f"La figure {F('seq_operation')} montre une opération : contrôles métier, caractéristiques calculées "
           "depuis MongoDB, signaux du graphe lus dans Neo4j, score, puis écriture atomique de la décision ; "
           "Neo4j est mis à jour ensuite par la synchronisation.")
@@ -521,7 +521,7 @@ def chapitre3() -> None:
     trims = {"users": {"devices": 1}, "transactions": {"reasons": 2}}
     for name in ("users", "wallets", "merchants", "transactions", "fraud_cases", "audit_logs"):
         doc.p(f"Collection `{name}`", bold=True, keep=True, before=4, after=2, align=LEFT)
-        doc.code(shell_pretty(ex[name], trims=trims.get(name), depth=3 if name == "transactions" else 1))
+        doc.code(shell_pretty(ex[name], trims=trims.get(name), depth=3 if name == "transactions" else 1), size=7.5)
     doc.p("Collection `counters`", bold=True, keep=True, before=4, after=2, align=LEFT)
     doc.code(ex["counters"])
 
@@ -709,8 +709,9 @@ def bloc_requete(q: dict, outil: str) -> None:
     cat = q.get("categorie", "").split(" — ")[0]
     entete = f"**{num} – {TITRES[num]}**" + (f" ({cat})" if cat else "")
     doc.p(f"{entete}. *{q['uc']}.* {q['besoin']}", keep=True, before=8, after=3)
+    doc.code(wrap_code(q["code"], 104), size=7.5)   # requête complète exigée : corps plus serré
     doc.figure(num, CAP / f"{num}.png", f"Résultat de {num} : {lower_first(TITRES[num])} ({outil})",
-               px_per_cm=78)
+               px_per_cm=100)
     doc.p(f"**Explication** : {EXPLICATIONS[num]}")
 
 
@@ -768,9 +769,8 @@ CREATE INDEX transfer_at IF NOT EXISTS FOR ()-[t:TRANSFERRED]-() ON (t.at);""")
     doc.p("Le script `requetes_metier.js` contient 23 requêtes, exécutées dans l'ordre et sans erreur sur "
           "une base créée par `donnees_test.js` ; il peut être relancé sans erreur. Le tableau "
           f"{T('couverture')} montre la couverture des catégories exigées. Pour chaque requête : le besoin "
-          "et son cas d'utilisation, la capture du résultat sur les données de test, puis les opérateurs "
-          "et l'index utilisés (plans vérifiés avec `explain()`). Le code complet de chaque requête figure "
-          "en annexe E, dans l'ordre et sous le même numéro.")
+          "et son cas d'utilisation, la requête complète, la capture du résultat sur les données de test, "
+          "puis les opérateurs et l'index utilisés (plans vérifiés avec `explain()`).")
     doc.table("couverture", "Couverture des catégories de requêtes exigées",
               ["Catégorie", "Minimum (binôme)", "Réalisé", "Requêtes"],
               [["CRUD", "4", "4", "Q01 à Q04"], ["Recherche", "4", "4", "Q05 à Q08"],
@@ -791,8 +791,8 @@ CREATE INDEX transfer_at IF NOT EXISTS FOR ()-[t:TRANSFERRED]-() ON (t.at);""")
 
     doc.h2("4.3 Requêtes Cypher (Neo4j)")
     doc.p("Le script `requetes_metier.cypher` contient 9 requêtes, exécutées avec cypher-shell sur le graphe "
-          "créé par `donnees_test.cypher` ; leur code complet figure en annexe F. N06 et N08 sont celles "
-          "qu'utilise l'application (signaux du score et synchronisation) ; les autres servent l'enquête (UC8).")
+          "créé par `donnees_test.cypher`. N06 et N08 sont celles qu'utilise l'application (signaux du "
+          "score et synchronisation) ; les autres servent l'enquête (UC8).")
     for q in cq:
         for cut in (" Mêmes définitions", " Dans Neo4j Browser", " MERGE rend"):
             q["besoin"] = q["besoin"].split(cut)[0]
