@@ -148,26 +148,31 @@ class Doc:
             sec.first_page_header.paragraphs[0].text = ""
             sec.first_page_footer.paragraphs[0].text = ""
 
-    def new_section(self, landscape: bool | None = None, fmt: str | None = None, start: int | None = None,
-                    page: bool = True):
-        sec = self.d.add_section(WD_SECTION.NEW_PAGE if page else WD_SECTION.CONTINUOUS)
-        sec.different_first_page_header_footer = False
+    def page_numbers(self, sec, fmt: str | None, start: int | None) -> None:
+        """Format et premier numéro de page d'une section (w:pgNumType, placé avant w:cols)."""
         sp = sec._sectPr
         pg = sp.find(qn("w:pgNumType"))
         if pg is None:
             pg = _el("w:pgNumType")
-            cols = sp.find(qn("w:cols"))
-            (cols.addprevious(pg) if cols is not None else sp.append(pg))
+            anchor = next((sp.find(qn(t)) for t in ("w:cols", "w:formProt", "w:vAlign", "w:noEndnote",
+                                                     "w:titlePg", "w:textDirection", "w:bidi", "w:rtlGutter",
+                                                     "w:docGrid") if sp.find(qn(t)) is not None), None)
+            (anchor.addprevious(pg) if anchor is not None else sp.append(pg))
         for a in ("w:fmt", "w:start"):
             if pg.get(qn(a)) is not None:
                 del pg.attrib[qn(a)]
-        prev_fmt = getattr(self, "_fmt", None)
-        if fmt or prev_fmt:
-            pg.set(qn("w:fmt"), fmt or prev_fmt)
+        fmt = fmt or getattr(self, "_fmt", None)
         if fmt:
+            pg.set(qn("w:fmt"), fmt)
             self._fmt = fmt
         if start is not None:
             pg.set(qn("w:start"), str(start))
+
+    def new_section(self, landscape: bool | None = None, fmt: str | None = None, start: int | None = None,
+                    page: bool = True):
+        sec = self.d.add_section(WD_SECTION.NEW_PAGE if page else WD_SECTION.CONTINUOUS)
+        sec.different_first_page_header_footer = False
+        self.page_numbers(sec, fmt, start)
         if landscape is not None:
             w, h = (Cm(29.7), Cm(21)) if landscape else (Cm(21), Cm(29.7))
             sec.orientation = WD_ORIENT.LANDSCAPE if landscape else WD_ORIENT.PORTRAIT
